@@ -10,7 +10,7 @@ enum MarkdownRenderer {
     @MainActor
     static func render(_ markdown: String) -> [AnyView] {
         guard !markdown.isEmpty else { return [] }
-        let document = Document(parsing: markdown)
+        let document = Markdown.Document(parsing: markdown)
         var visitor = MarkdownToViewsVisitor()
         visitor.visit(document)
         return visitor.views
@@ -39,7 +39,7 @@ private struct MarkdownToViewsVisitor: @preconcurrency MarkupVisitor {
 
     // MARK: - Document
 
-    mutating func visitDocument(_ document: Document) -> Result {
+    mutating func visitDocument(_ document: Markdown.Document) -> Result {
         for child in document.children {
             visit(child)
         }
