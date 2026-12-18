@@ -128,6 +128,9 @@ final class AgentBridge {
     var restrictedSkillStreamHandler: ((String, String?, [String]) -> AsyncStream<SDKMessage>)?
 
     @ObservationIgnored
+    var plainTextStreamHandler: ((String) -> AsyncStream<SDKMessage>)?
+
+    @ObservationIgnored
     private var currentTask: _Concurrency.Task<Void, Never>?
 
     @ObservationIgnored
@@ -641,7 +644,7 @@ final class AgentBridge {
             let sdkStream: AsyncStream<SDKMessage>
             switch request.payload {
             case .plainText(let text):
-                sdkStream = agent.stream(text)
+                sdkStream = plainTextStreamHandler?(text) ?? agent.stream(text)
             case .explicitSlashSkill(let invocation):
                 guard await self.recordExplicitSlashSkillInvocation(invocation) else {
                     self.currentTask = nil
