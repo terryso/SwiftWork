@@ -15,6 +15,22 @@ final class AgentBridgeTests: XCTestCase {
         AgentBridge()
     }
 
+    private func installFailingPlainTextStream(on bridge: AgentBridge) {
+        bridge.plainTextStreamHandler = { _ in
+            AsyncStream { continuation in
+                continuation.yield(.result(SDKMessage.ResultData(
+                    subtype: .errorDuringExecution,
+                    text: "",
+                    usage: nil,
+                    numTurns: 0,
+                    durationMs: 0,
+                    errors: ["Expected test failure"]
+                )))
+                continuation.finish()
+            }
+        }
+    }
+
     // MARK: - AC#1: Initial state
 
     // [P0] AgentBridge has correct initial state
@@ -78,6 +94,7 @@ final class AgentBridgeTests: XCTestCase {
     func testSendMessageSetsIsRunning() async throws {
         let bridge = makeBridge()
         bridge.configure(apiKey: "test-key", baseURL: nil, model: "test-model", workspacePath: nil, sessionId: UUID().uuidString)
+        installFailingPlainTextStream(on: bridge)
 
         // Start sending — isRunning should become true
         bridge.sendMessage("Do something")
@@ -549,6 +566,7 @@ final class AgentBridgeTests: XCTestCase {
     func testFollowUpSendPreservesIsRunning() async throws {
         let bridge = makeBridge()
         bridge.configure(apiKey: "test-key", baseURL: nil, model: "test-model", workspacePath: nil, sessionId: UUID().uuidString)
+        installFailingPlainTextStream(on: bridge)
 
         bridge.sendMessage("First")
         XCTAssertTrue(bridge.isRunning)

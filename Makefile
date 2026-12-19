@@ -4,7 +4,7 @@ SCHEME := SwiftWork
 DEST := platform=macOS
 
 build:
-	xcodebuild -scheme $(SCHEME) -destination '$(DEST)' build
+	xcodebuild -scheme $(SCHEME) -destination '$(DEST)' -skipMacroValidation build
 
 test:
-	xcodebuild -scheme $(SCHEME) -destination '$(DEST)' -only-testing:SwiftWorkTests test
+	xcodebuild -scheme $(SCHEME) -destination '$(DEST)' -skipMacroValidation -only-testing:SwiftWorkTests test
